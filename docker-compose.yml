@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  khmer-spark-tts:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: khmer-spark-tts
+    
+    ports:
+      - "7860:7860"
+    
+    volumes:
+      # Mount the fine-tuned model (read-only)
+      - ./model:/app/model:ro
+      
+      # Mount outputs directory (read-write)
+      - ./outputs:/app/outputs
+    
+    environment:
+      # Model configuration
+      - MODEL_PATH=/app/model
+      - BICODEC_MODEL_ID=vokra/bicodec
+      - OUTPUT_PATH=/app/outputs
+      
+      # Server configuration
+      - HOST=0.0.0.0
+      - PORT=7860
+      
+      # Device configuration
+      # Set to "cuda" if GPU is available, "cpu" otherwise
+      - DEVICE=auto
+      
+      # Generation parameters
+      - TEMPERATURE=1.0
+      - TOP_P=0.9
+      - TOP_K=50
+      - MAX_LENGTH=2048
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Resource limits (adjust based on your system)
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          memory: 4G
+    
+    # GPU support (uncomment if NVIDIA GPU is available)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7860"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

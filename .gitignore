@@ -1,0 +1,36 @@
+# Model files (large, not for version control)
+model/model.safetensors
+model/*.bin
+
+# Generated audio outputs
+outputs/*.wav
+outputs/*.mp3
+
+# Environment files
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Docker
+.dockerignore
